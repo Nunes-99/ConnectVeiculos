@@ -101,6 +101,18 @@
         </div>
       }
 
+      <!-- Veiculo no ML paga taxa por anuncio: sem pagar, o anuncio fica parado
+           em "aguardando pagamento" e nao aparece para ninguem. -->
+      <div class="wa-aviso">
+        <span class="material-icons">paid</span>
+        <div>
+          <strong>O Mercado Livre cobra por anúncio de veículo.</strong>
+          Cada veículo publicado gera uma taxa de anúncio, cobrada pelo Mercado Livre direto na sua conta.
+          Enquanto ela não é paga, o anúncio fica <strong>aguardando pagamento</strong> e não aparece no site.
+          Confira os valores do seu plano no Mercado Livre antes de publicar todo o estoque.
+        </div>
+      </div>
+
       <div class="card-actions">
         @if (!mlConectado) {
           <button class="btn-primary" (click)="conectarMercadoLivre()" [disabled]="mlLoading">
@@ -158,7 +170,7 @@
     </div>
     <div class="card-footer">
       <span class="material-icons">info</span>
-      <small>Custo: Grátis (taxas do ML aplicam-se apenas em vendas realizadas pela plataforma)</small>
+      <small>Custo: a integração não cobra nada. O Mercado Livre cobra a taxa de anúncio de cada veículo, direto da loja.</small>
     </div>
   </div>
   }
