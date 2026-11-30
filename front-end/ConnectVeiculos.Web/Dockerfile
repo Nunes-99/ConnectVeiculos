@@ -1,7 +1,9 @@
 # ============================================================
 # Build stage - compila Angular com SSR habilitado
 # ============================================================
-FROM node:22-alpine AS build
+# O `ng build` gera JS puro: roda na arquitetura de quem constroi, sem emulacao,
+# e o resultado serve para amd64 e arm64 (VM A1.Flex).
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
 
 # A imagem e construida na propria VM de producao, que tem 1 nucleo e 954MB de

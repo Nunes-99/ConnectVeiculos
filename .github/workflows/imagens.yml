@@ -34,6 +34,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # amd64 (VM atual) e arm64 (VM A1.Flex). So o estagio final roda emulado.
+      - uses: docker/setup-qemu-action@v3
+
       - uses: docker/setup-buildx-action@v3
 
       - uses: docker/login-action@v3
@@ -42,15 +45,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Rodar a mao numa branch (workflow_dispatch) testa a imagem sem trocar a :latest.
       # Tag com o commit: o script de publicacao baixa exatamente a imagem do
       # codigo que a VM tem, e nao "a ultima que terminou".
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.contexto }}
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: |
             ghcr.io/nunes-99/connectveiculos-${{ matrix.nome }}:${{ github.sha }}
-            ghcr.io/nunes-99/connectveiculos-${{ matrix.nome }}:latest
+            ${{ github.ref == 'refs/heads/master' && format('ghcr.io/nunes-99/connectveiculos-{0}:latest', matrix.nome) || '' }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.nome }}
