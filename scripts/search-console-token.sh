@@ -25,14 +25,17 @@ echo
 echo "https://accounts.google.com/o/oauth2/v2/auth?client_id=$CLIENT_ID&redirect_uri=https%3A%2F%2Fdevelopers.google.com%2Foauthplayground&response_type=code&access_type=offline&prompt=consent&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fwebmasters%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsiteverification"
 echo
 read -r -s -p "Cole o endereco inteiro da pagina do Playground (nao aparece na tela): " u; echo
-u=$(printf '%s' "$u" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+# O Git Bash cerca o texto colado com ESC[200~ ... ESC[201~ (bracketed paste).
+u=$(printf '%s' "$u" | tr -d '\r\033' | sed -e 's/\[20[01]~//g' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
 if [[ "$u" == *"code="* ]]; then
   code=$(printf '%s' "$u" | sed -e 's/.*[?&]code=\([^&]*\).*/\1/')
 else
   code=$u
 fi
 code=$(printf '%s' "$code" | sed -e 's/%2F/\//gI')
+code=$(printf '%s' "$code" | tr -cd 'A-Za-z0-9/_.-')
 [ -n "$code" ] || { echo "Nao achei o codigo. Nada foi alterado."; exit 1; }
+echo "Codigo recebido: ${#code} caracteres, comeca com ${code:0:4}"
 
 { printf '%s\n' "$code"; cat <<'REMOTO'
 set -euo pipefail
